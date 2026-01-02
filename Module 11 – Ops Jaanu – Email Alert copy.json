@@ -1,0 +1,331 @@
+{
+  "name": "Module 11 – Ops Jaanu – Email Alert (Freeze) copy",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -48
+      ],
+      "id": "21f32106-4cf9-4e0f-88dc-95084041227c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20a59ce7-6e05-485e-8a74-e4b94b951288",
+              "name": "agent_name",
+              "value": "\"OpsTestAgent\"",
+              "type": "string"
+            },
+            {
+              "id": "b920a4d8-277a-464e-9330-42a813e3cda0",
+              "name": "decision_type",
+              "value": "\"auto_approval\"",
+              "type": "string"
+            },
+            {
+              "id": "c0cbf147-c479-477d-8cc6-1f12701218e3",
+              "name": "decision_reason",
+              "value": "\"Confidence score above threshold\"",
+              "type": "string"
+            },
+            {
+              "id": "aff570ad-6576-433e-87bc-3ee17e283a42",
+              "name": "severity",
+              "value": "\"high\"",
+              "type": "string"
+            },
+            {
+              "id": "49c8161f-1afc-46f1-afc2-5e5065935c87",
+              "name": "timestamp",
+              "value": "={{ $now }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -64
+      ],
+      "id": "7239813a-db70-46a7-86ee-2b7a87a24748",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "56f5c646-f57e-44a9-b626-8525f34a551a",
+              "leftValue": "={{$json.severity}}",
+              "rightValue": "\"high\"",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        -48
+      ],
+      "id": "38d0a7f4-d831-4dd5-8137-093abae5d793",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "REPLACE_WITH_YOUR_SHEET_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$json.timestamp}}",
+            "agent_name": "={{$json.agent_name}}",
+            "decision_type": "={{$json.decision_type}}",
+            "severity": "={{$json.severity}}",
+            "decision_reason": "={{$json.decision_reason}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "agent_name",
+              "displayName": "agent_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision_type",
+              "displayName": "decision_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision_reason",
+              "displayName": "decision_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "56a6f412-7432-4796-b4a6-aff3912941fc",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "subject": "=🚨 Ops Alert: {{$json.severity | upper}} severity decision",
+        "message": "=<h3>🚨 Ops Jaanu Alert</h3>  <p><b>Agent:</b> {{$json.agent_name}}</p> <p><b>Decision Type:</b> {{$json.decision_type}}</p> <p><b>Severity:</b> {{$json.severity}}</p> <p><b>Reason:</b> {{$json.decision_reason}}</p> <p><b>Timestamp:</b> {{$json.timestamp}}</p>  <hr/> <p>This alert was generated automatically by Ops Jaanu.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        -224
+      ],
+      "id": "8cf909dc-3e88-4c04-8c12-319d4482a8cb",
+      "name": "Send a message",
+      "webhookId": "7d6e247d-e661-4fb1-9e26-f9b350f7af4f"
+    },
+    {
+      "parameters": {
+        "content": "This is the base for Gmail setup and how to only send an email (not receive or other tasks)\n\nTo run the workflow, click on Edit Fields and chage severity from high/low. For High, you are likely to receive an email alert. For Low, nothing will happen except an update in Google Sheet :)"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        -224
+      ],
+      "id": "185e6c63-58bd-4c8f-bd44-f3bc5a8936f0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bf97d10-7f24-4a0a-afca-196f29d5fd59",
+              "name": "alert_status",
+              "value": "no_alert_sent",
+              "type": "string"
+            },
+            {
+              "id": "e02025f7-ea7b-4dd3-963a-80480b6905ae",
+              "name": "alert_reason",
+              "value": "Severity below escalation threshold",
+              "type": "string"
+            },
+            {
+              "id": "febee95e-17e4-4c4a-bd80-d41f9e4ab237",
+              "name": "alert_channel",
+              "value": "none",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        -48
+      ],
+      "id": "f709f0bc-9aac-4e9e-b11f-8cf666db9161",
+      "name": "Low / Non-Critical Decision – No Alert"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Low / Non-Critical Decision – No Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5b7f32eb-7900-44a3-8b23-c6553ac5f9d7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3294931b033528f6418ce49618c0c9631f972baaa3ff1615e91b9e03c6efd9ff"
+  },
+  "id": "jOk5t6zcFy17Zy2o",
+  "tags": [
+    {
+      "updatedAt": "2026-01-02T19:11:03.051Z",
+      "createdAt": "2026-01-02T19:11:03.051Z",
+      "id": "5yDJkw2H9n6UFGmc",
+      "name": "email-alert"
+    },
+    {
+      "updatedAt": "2026-01-02T19:11:18.070Z",
+      "createdAt": "2026-01-02T19:11:18.070Z",
+      "id": "bPMCqZq0BXOSB9kt",
+      "name": "ops"
+    },
+    {
+      "updatedAt": "2026-01-02T19:10:46.878Z",
+      "createdAt": "2026-01-02T19:10:46.878Z",
+      "id": "gxcsUWNdA74HpDMg",
+      "name": "baseline"
+    }
+  ]
+}
